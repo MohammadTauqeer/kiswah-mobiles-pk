@@ -54,7 +54,7 @@ export const SEED_CATEGORIES: readonly SeedCategory[] = [
     slug: "smartwatches",
     description:
       "AMOLED fitness trackers, Bluetooth calling smartwatches, and flagship wearables with official warranty.",
-    imageUrl: "/seed-images/category-smartwatches.svg",
+    imageUrl: "/seed-images/category-smartwatches.webp",
     isFeatured: true,
     sortOrder: 5,
     isActive: true,
@@ -64,7 +64,7 @@ export const SEED_CATEGORIES: readonly SeedCategory[] = [
     slug: "cases-protectors",
     description:
       "MagSafe armor cases, official silicone covers, camera lens rings, and 9H tempered glass protectors.",
-    imageUrl: "/seed-images/category-cases-protectors.svg",
+    imageUrl: "/seed-images/category-cases-protectors.webp",
     isFeatured: true,
     sortOrder: 6,
     isActive: true,

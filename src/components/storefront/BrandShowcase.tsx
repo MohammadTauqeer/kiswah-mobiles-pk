@@ -89,7 +89,7 @@ const BRAND_VISUAL_MAP: Record<string, BrandCardVisual> = {
       "bg-[#10B981]/12 border-[#10B981]/25 dark:bg-[#10B981]/20 dark:border-[#10B981]/30",
     badgeClass: "bg-[#10B981] text-white dark:text-[#09090B]",
     offerText: "UP TO 25% OFF",
-    deviceImage: "/seed-images/product-powerbank-joyroom.svg",
+    deviceImage: "/seed-images/product-powerbank-joyroom.webp",
     monogram: "JR",
   },
   audionic: {

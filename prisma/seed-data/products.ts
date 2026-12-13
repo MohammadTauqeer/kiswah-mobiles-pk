@@ -499,7 +499,7 @@ const TEMPLATE_GROUPS: readonly ProductTemplateSpec[] = [
     warrantyInfo: "1 Year Official Joyroom Warranty",
     isPtaApproved: false,
     tags: ["ORIGINAL_SEALED", "ORIGINAL_ACCESSORY"],
-    primaryImage: "/seed-images/product-powerbank-joyroom.svg",
+    primaryImage: "/seed-images/product-powerbank-joyroom.webp",
     buildVariants: (skuPrefix, pricePkr, compareAt, idx) => [
       {
         sku: `${skuPrefix}-BLK`,
@@ -530,7 +530,7 @@ const TEMPLATE_GROUPS: readonly ProductTemplateSpec[] = [
     warrantyInfo: "1 Year Apple Official Warranty",
     isPtaApproved: false,
     tags: ["ORIGINAL_SEALED", "OFFICIAL_WARRANTY"],
-    primaryImage: "/seed-images/category-smartwatches.svg",
+    primaryImage: "/seed-images/category-smartwatches.webp",
     buildVariants: (skuPrefix, pricePkr, compareAt, idx) => [
       {
         sku: `${skuPrefix}-42-BLK`,
@@ -570,7 +570,7 @@ const TEMPLATE_GROUPS: readonly ProductTemplateSpec[] = [
     warrantyInfo: "1 Year Samsung Pakistan Official Warranty",
     isPtaApproved: false,
     tags: ["ORIGINAL_SEALED", "OFFICIAL_WARRANTY"],
-    primaryImage: "/seed-images/product-smartwatch-samsung.svg",
+    primaryImage: "/seed-images/product-smartwatch-samsung.webp",
     buildVariants: (skuPrefix, pricePkr, compareAt, idx) => [
       {
         sku: `${skuPrefix}-44-GRY`,
@@ -600,7 +600,7 @@ const TEMPLATE_GROUPS: readonly ProductTemplateSpec[] = [
     warrantyInfo: "1 Year Official Xiaomi Warranty",
     isPtaApproved: false,
     tags: ["ORIGINAL_SEALED", "OFFICIAL_WARRANTY"],
-    primaryImage: "/seed-images/product-smartwatch-xiaomi.svg",
+    primaryImage: "/seed-images/product-smartwatch-xiaomi.webp",
     buildVariants: (skuPrefix, pricePkr, compareAt, idx) => [
       {
         sku: `${skuPrefix}-BLK`,
@@ -630,7 +630,7 @@ const TEMPLATE_GROUPS: readonly ProductTemplateSpec[] = [
     warrantyInfo: "1 Year Official Joyroom Warranty",
     isPtaApproved: false,
     tags: ["ORIGINAL_SEALED", "ORIGINAL_ACCESSORY"],
-    primaryImage: "/seed-images/category-smartwatches.svg",
+    primaryImage: "/seed-images/category-smartwatches.webp",
     buildVariants: (skuPrefix, pricePkr, compareAt, idx) => [
       {
         sku: `${skuPrefix}-BLK`,
@@ -662,7 +662,7 @@ const TEMPLATE_GROUPS: readonly ProductTemplateSpec[] = [
     warrantyInfo: "7-Day Replacement Guarantee",
     isPtaApproved: false,
     tags: ["ORIGINAL_SEALED", "ORIGINAL_ACCESSORY"],
-    primaryImage: "/seed-images/category-cases-protectors.svg",
+    primaryImage: "/seed-images/category-cases-protectors.webp",
     buildVariants: (skuPrefix, pricePkr, compareAt, idx) => [
       {
         sku: `${skuPrefix}-BLK`,
@@ -702,7 +702,7 @@ const TEMPLATE_GROUPS: readonly ProductTemplateSpec[] = [
     warrantyInfo: "7-Day Replacement Guarantee",
     isPtaApproved: false,
     tags: ["ORIGINAL_SEALED", "ORIGINAL_ACCESSORY"],
-    primaryImage: "/seed-images/category-cases-protectors.svg",
+    primaryImage: "/seed-images/category-cases-protectors.webp",
     buildVariants: (skuPrefix, pricePkr, compareAt, idx) => [
       {
         sku: `${skuPrefix}-GRY`,
@@ -732,7 +732,7 @@ const TEMPLATE_GROUPS: readonly ProductTemplateSpec[] = [
     warrantyInfo: "7-Day Replacement Guarantee",
     isPtaApproved: false,
     tags: ["ORIGINAL_SEALED", "ORIGINAL_ACCESSORY"],
-    primaryImage: "/seed-images/product-case-baseus.svg",
+    primaryImage: "/seed-images/product-case-baseus.webp",
     buildVariants: (skuPrefix, pricePkr, compareAt, idx) => [
       {
         sku: `${skuPrefix}-STD`,

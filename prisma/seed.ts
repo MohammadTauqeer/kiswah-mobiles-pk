@@ -191,9 +191,8 @@ async function seedProducts(
       id: true,
       slug: true,
       images: {
-        where: { isPrimary: true },
-        select: { id: true, url: true },
-        take: 1,
+        select: { id: true, url: true, alt: true, sortOrder: true, isPrimary: true },
+        orderBy: { sortOrder: "asc" },
       },
     },
   });
@@ -202,18 +201,22 @@ async function seedProducts(
   for (const item of seedProductsList) {
     const existing = existingBySlug.get(item.slug);
     if (existing) {
-      const primaryImg = existing.images[0];
-      const nextPrimary = item.images[0];
-      if (
-        primaryImg &&
-        nextPrimary &&
-        primaryImg.url.startsWith("/seed-images/") &&
-        primaryImg.url !== nextPrimary.url
-      ) {
-        await prisma.productImage.update({
-          where: { id: primaryImg.id },
-          data: { url: nextPrimary.url, alt: nextPrimary.alt },
-        });
+      for (const nextImg of item.images) {
+        const existingImg =
+          existing.images.find((img) => img.sortOrder === nextImg.sortOrder) ??
+          (nextImg.isPrimary
+            ? existing.images.find((img) => img.isPrimary)
+            : undefined);
+        if (
+          existingImg &&
+          existingImg.url.startsWith("/seed-images/") &&
+          (existingImg.url !== nextImg.url || existingImg.alt !== nextImg.alt)
+        ) {
+          await prisma.productImage.update({
+            where: { id: existingImg.id },
+            data: { url: nextImg.url, alt: nextImg.alt },
+          });
+        }
       }
       continue;
     }

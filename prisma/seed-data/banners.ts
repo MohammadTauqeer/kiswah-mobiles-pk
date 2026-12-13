@@ -38,7 +38,7 @@ export const SEED_BANNERS: readonly SeedBanner[] = [
       "Visit Shop No. W125, Bhittai Colony, Korangi Crossing, Karachi or pay via COD, Raast, Easypaisa & JazzCash.",
     ctaLabel: "Browse Flash Deals",
     ctaHref: "/products?flashDeal=true",
-    imageUrl: "/seed-images/banner-korangi-pickup.svg",
+    imageUrl: "/seed-images/banner-korangi-pickup.webp",
     mobileImageUrl: "/seed-images/product-karachi-dispatch.svg",
     sortOrder: 3,
     isActive: true,
