@@ -1,15 +1,10 @@
 import { NextResponse } from "next/server";
 import { chatRequestSchema } from "@/lib/ai-concierge";
-import { createInMemoryRateLimiter, extractClientIp } from "@/lib/rate-limit";
-import { AiConciergeService } from "@/services/ai-concierge.service";
-
-const CHAT_RATE_LIMIT_WINDOW_MS = 60_000;
-const CHAT_RATE_LIMIT_MAX_REQUESTS = 20;
-
-export const chatIpRateLimiter = createInMemoryRateLimiter({
-  windowMs: CHAT_RATE_LIMIT_WINDOW_MS,
-  maxRequests: CHAT_RATE_LIMIT_MAX_REQUESTS,
-});
+import { extractClientIp } from "@/lib/rate-limit";
+import {
+  AiConciergeService,
+  chatIpRateLimiter,
+} from "@/services/ai-concierge.service";
 
 export async function POST(request: Request): Promise<NextResponse> {
   const clientIp = extractClientIp(request);

@@ -22,6 +22,7 @@ import {
   STORE_PICKUP_FEE_PKR,
 } from "@/lib/karachi-zones";
 import { formatPaymentMethodLabel } from "@/lib/payment-accounts";
+import { createInMemoryRateLimiter } from "@/lib/rate-limit";
 import { pakistaniPhoneRegex } from "@/schemas/auth.schema";
 import { OrderService } from "@/services/order.service";
 import {
@@ -31,6 +32,13 @@ import {
 
 export const CONCIERGE_GEMINI_MODEL = "gemini-2.5-flash" as const;
 const MAX_TOOL_ITERATIONS = 4;
+const CHAT_RATE_LIMIT_WINDOW_MS = 60_000;
+const CHAT_RATE_LIMIT_MAX_REQUESTS = 20;
+
+export const chatIpRateLimiter = createInMemoryRateLimiter({
+  windowMs: CHAT_RATE_LIMIT_WINDOW_MS,
+  maxRequests: CHAT_RATE_LIMIT_MAX_REQUESTS,
+});
 
 const CATEGORY_SLUG_ALIASES: Record<string, string> = {
   smartphones: "smartphones",

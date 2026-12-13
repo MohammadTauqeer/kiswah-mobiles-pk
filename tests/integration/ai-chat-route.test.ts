@@ -1,11 +1,12 @@
 import crypto from "node:crypto";
 import type { GenerateContentResponse } from "@google/genai";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { chatIpRateLimiter, POST as chatPost } from "@/app/api/chat/route";
+import { POST as chatPost } from "@/app/api/chat/route";
 import { hashPassword } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
   AiConciergeService,
+  chatIpRateLimiter,
   CONCIERGE_GEMINI_MODEL,
   executeSearchProductsTool,
   executeTrackOrderTool,
