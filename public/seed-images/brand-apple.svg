@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="360" height="140" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 140" fill="none">
+  <rect width="360" height="140" rx="20" fill="#111116" stroke="#27272A" stroke-width="2"/>
+  <circle cx="44" cy="70" r="14" fill="#6D28D9"/>
+  <circle cx="44" cy="70" r="6" fill="#10B981"/>
+  <text x="76" y="68" fill="#FAFAFA" font-family="system-ui, sans-serif" font-size="32" font-weight="800">Apple</text>
+  <text x="76" y="98" fill="#10B981" font-family="monospace" font-size="13" font-weight="600">MFI &amp; OFFICIAL SEALED</text>
+</svg>

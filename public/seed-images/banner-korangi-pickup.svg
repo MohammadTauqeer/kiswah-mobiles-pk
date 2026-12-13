@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1200" height="750" viewBox="0 0 1200 750" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="kp-glow-purple" cx="42%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#6D28D9" stop-opacity="0.4"/>
+      <stop offset="60%" stop-color="#6D28D9" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#09090B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="kp-glow-emerald" cx="72%" cy="54%" r="42%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#09090B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="kp-box-body" x1="360" y1="110" x2="880" y2="580" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3F3F48"/>
+      <stop offset="28%" stop-color="#1D1D25"/>
+      <stop offset="72%" stop-color="#101016"/>
+      <stop offset="100%" stop-color="#272731"/>
+    </linearGradient>
+    <linearGradient id="kp-box-lid" x1="390" y1="130" x2="820" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#23232D"/>
+      <stop offset="55%" stop-color="#14141B"/>
+      <stop offset="100%" stop-color="#0B0B10"/>
+    </linearGradient>
+    <linearGradient id="kp-seal-ribbon" x1="380" y1="310" x2="860" y2="310" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6D28D9"/>
+      <stop offset="50%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <linearGradient id="kp-phone-frame" x1="170" y1="210" x2="420" y2="610" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A1A1AA"/>
+      <stop offset="40%" stop-color="#3F3F46"/>
+      <stop offset="75%" stop-color="#71717A"/>
+      <stop offset="100%" stop-color="#18181B"/>
+    </linearGradient>
+    <linearGradient id="kp-phone-oled" x1="190" y1="230" x2="380" y2="590" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="50%" stop-color="#091518"/>
+      <stop offset="100%" stop-color="#061F17"/>
+    </linearGradient>
+    <linearGradient id="kp-pod-body" x1="760" y1="390" x2="990" y2="590" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3F3F4B"/>
+      <stop offset="50%" stop-color="#1A1A22"/>
+      <stop offset="100%" stop-color="#0B0B10"/>
+    </linearGradient>
+    <linearGradient id="kp-floor-line" x1="140" y1="650" x2="1060" y2="650" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6D28D9" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#6D28D9" stop-opacity="0.75"/>
+      <stop offset="70%" stop-color="#10B981" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Seamless Studio Spotlights -->
+  <ellipse cx="480" cy="360" rx="440" ry="300" fill="url(#kp-glow-purple)"/>
+  <ellipse cx="780" cy="390" rx="400" ry="280" fill="url(#kp-glow-emerald)"/>
+
+  <!-- Express Beacon Radar Rings -->
+  <circle cx="600" cy="355" r="295" stroke="#FAFAFA" stroke-opacity="0.06" stroke-width="1" stroke-dasharray="4 10"/>
+  <circle cx="600" cy="355" r="225" stroke="#10B981" stroke-opacity="0.25" stroke-width="1.5"/>
+  <circle cx="600" cy="355" r="158" stroke="#6D28D9" stroke-opacity="0.3" stroke-width="1.5" stroke-dasharray="10 6"/>
+
+  <!-- Reflective Studio Horizon -->
+  <ellipse cx="595" cy="655" rx="420" ry="28" fill="#050508" fill-opacity="0.85"/>
+  <rect x="140" y="648" width="920" height="2" fill="url(#kp-floor-line)"/>
+
+  <!-- Sealed Flagship Retail Box (Centerpiece) -->
+  <g transform="translate(388, 108)">
+    <!-- Outer Rigid Packaging Shell -->
+    <rect x="0" y="0" width="446" height="476" rx="34" fill="url(#kp-box-body)"/>
+    <rect x="3" y="3" width="440" height="470" rx="31" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.2"/>
+    <!-- Recessed Matte Lid -->
+    <rect x="16" y="16" width="414" height="444" rx="24" fill="url(#kp-box-lid)" stroke="#3F3F46" stroke-width="1"/>
+    <!-- Embossed Device Silhouette on Box Cover -->
+    <rect x="128" y="64" width="190" height="348" rx="32" fill="#181820" stroke="#3F3F46" stroke-width="2"/>
+    <rect x="142" y="80" width="162" height="316" rx="22" fill="#0D0D12" stroke="#27272F" stroke-width="1"/>
+    <!-- Glowing Security Seal Ribbon Wrapping the Box -->
+    <rect x="0" y="216" width="446" height="38" fill="url(#kp-seal-ribbon)"/>
+    <rect x="0" y="216" width="446" height="2" fill="#FFFFFF" fill-opacity="0.35"/>
+    <!-- Tamper-Evident Hologram Emblem -->
+    <circle cx="223" cy="235" r="32" fill="#09090D" stroke="#10B981" stroke-width="2.5"/>
+    <path d="M208 235 L218 245 L240 223" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Flagship Smartphone (Foreground Left) -->
+  <g transform="translate(182, 198) rotate(-7)">
+    <rect x="-3" y="102" width="3" height="28" rx="1.5" fill="#A1A1AA"/>
+    <rect x="-3" y="142" width="3" height="44" rx="1.5" fill="#A1A1AA"/>
+    <rect x="232" y="128" width="3" height="58" rx="1.5" fill="#A1A1AA"/>
+    <rect x="0" y="0" width="232" height="430" rx="38" fill="url(#kp-phone-frame)"/>
+    <rect x="7" y="7" width="218" height="416" rx="32" fill="#050507"/>
+    <rect x="13" y="13" width="206" height="404" rx="27" fill="url(#kp-phone-oled)"/>
+    <!-- Express Beacon Signal Wave on OLED -->
+    <circle cx="116" cy="210" r="64" stroke="#10B981" stroke-opacity="0.35" stroke-width="2"/>
+    <circle cx="116" cy="210" r="42" stroke="#10B981" stroke-opacity="0.65" stroke-width="2"/>
+    <circle cx="116" cy="210" r="18" fill="#10B981" fill-opacity="0.3"/>
+    <path d="M104 210 L112 218 L129 201" stroke="#34D399" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Dynamic Island -->
+    <rect x="78" y="24" width="76" height="18" rx="9" fill="#050507" stroke="#27272A" stroke-width="1"/>
+    <!-- Glass Specular Highlight -->
+    <path d="M13 40 L170 13 L219 13 L13 240 Z" fill="#FFFFFF" fill-opacity="0.06"/>
+  </g>
+
+  <!-- Metallic MagSafe Power Puck & Wireless Audio Pod (Foreground Right) -->
+  <g transform="translate(752, 368)">
+    <!-- Compact Metallic Power Pod -->
+    <rect x="0" y="34" width="218" height="186" rx="44" fill="url(#kp-pod-body)" stroke="#71717A" stroke-width="2.2"/>
+    <rect x="12" y="44" width="194" height="72" rx="34" fill="#272733" fill-opacity="0.65" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1"/>
+    <line x1="6" y1="118" x2="212" y2="118" stroke="#09090B" stroke-width="3.5"/>
+    <!-- MagCharge Halo Ring -->
+    <circle cx="109" cy="166" r="24" stroke="#10B981" stroke-opacity="0.7" stroke-width="2.5"/>
+    <circle cx="109" cy="166" r="7" fill="#10B981"/>
+  </g>
+</svg>
