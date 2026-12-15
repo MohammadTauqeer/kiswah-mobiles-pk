@@ -39,7 +39,7 @@ export const SEED_BANNERS: readonly SeedBanner[] = [
     ctaLabel: "Browse Flash Deals",
     ctaHref: "/products?flashDeal=true",
     imageUrl: "/seed-images/banner-korangi-pickup.webp",
-    mobileImageUrl: "/seed-images/product-karachi-dispatch.svg",
+    mobileImageUrl: "/seed-images/product-karachi-dispatch.webp",
     sortOrder: 3,
     isActive: true,
   },

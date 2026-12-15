@@ -39,7 +39,7 @@ const BRAND_VISUAL_MAP: Record<string, BrandCardVisual> = {
       "bg-[#6D28D9]/10 border-[#6D28D9]/20 dark:bg-[#6D28D9]/22 dark:border-[#A78BFA]/30",
     badgeClass: "bg-[#6D28D9] text-white",
     offerText: "UP TO 20% OFF",
-    deviceImage: "/seed-images/category-smartphones.webp",
+    deviceImage: "/seed-images/product-smartphone-apple.webp",
     monogram: "AP",
   },
   samsung: {

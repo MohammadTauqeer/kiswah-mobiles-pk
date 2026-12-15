@@ -48,6 +48,7 @@ interface ProductTemplateSpec {
   isPtaApproved: boolean;
   tags: AuthenticityTag[];
   primaryImage: string;
+  resolvePrimaryImage?: (model: string) => string;
   buildVariants: (
     skuPrefix: string,
     pricePkr: number,
@@ -76,7 +77,7 @@ const TEMPLATE_GROUPS: readonly ProductTemplateSpec[] = [
     warrantyInfo: "1 Year Apple Official & Mercantile Warranty",
     isPtaApproved: true,
     tags: ["ORIGINAL_SEALED", "OFFICIAL_WARRANTY", "PTA_APPROVED"],
-    primaryImage: "/seed-images/category-smartphones.webp",
+    primaryImage: "/seed-images/product-smartphone-apple.webp",
     buildVariants: (skuPrefix, pricePkr, compareAt, idx) => [
       {
         sku: `${skuPrefix}-256-BLK`,
@@ -662,7 +663,11 @@ const TEMPLATE_GROUPS: readonly ProductTemplateSpec[] = [
     warrantyInfo: "7-Day Replacement Guarantee",
     isPtaApproved: false,
     tags: ["ORIGINAL_SEALED", "ORIGINAL_ACCESSORY"],
-    primaryImage: "/seed-images/category-cases-protectors.webp",
+    primaryImage: "/seed-images/product-case-magsafe.webp",
+    resolvePrimaryImage: (model) =>
+      /glass/i.test(model)
+        ? "/seed-images/product-tempered-glass.webp"
+        : "/seed-images/product-case-magsafe.webp",
     buildVariants: (skuPrefix, pricePkr, compareAt, idx) => [
       {
         sku: `${skuPrefix}-BLK`,
@@ -703,6 +708,12 @@ const TEMPLATE_GROUPS: readonly ProductTemplateSpec[] = [
     isPtaApproved: false,
     tags: ["ORIGINAL_SEALED", "ORIGINAL_ACCESSORY"],
     primaryImage: "/seed-images/category-cases-protectors.webp",
+    resolvePrimaryImage: (model) =>
+      /film/i.test(model)
+        ? "/seed-images/product-tempered-glass.webp"
+        : /clear/i.test(model)
+          ? "/seed-images/product-case-magsafe.webp"
+          : "/seed-images/category-cases-protectors.webp",
     buildVariants: (skuPrefix, pricePkr, compareAt, idx) => [
       {
         sku: `${skuPrefix}-GRY`,
@@ -733,6 +744,10 @@ const TEMPLATE_GROUPS: readonly ProductTemplateSpec[] = [
     isPtaApproved: false,
     tags: ["ORIGINAL_SEALED", "ORIGINAL_ACCESSORY"],
     primaryImage: "/seed-images/product-case-baseus.webp",
+    resolvePrimaryImage: (model) =>
+      /(glass|protector)/i.test(model)
+        ? "/seed-images/product-tempered-glass.webp"
+        : "/seed-images/product-case-baseus.webp",
     buildVariants: (skuPrefix, pricePkr, compareAt, idx) => [
       {
         sku: `${skuPrefix}-STD`,
@@ -795,19 +810,21 @@ export function buildSeedProducts(): SeedProduct[] {
           variants: group.buildVariants(skuPrefix, rawPrice, compareAt, counter),
           images: [
             {
-              url: group.primaryImage,
+              url: group.resolvePrimaryImage
+                ? group.resolvePrimaryImage(model)
+                : group.primaryImage,
               alt: `${title} product view`,
               sortOrder: 0,
               isPrimary: true,
             },
             {
-              url: "/seed-images/product-authenticity-seal.svg",
+              url: "/seed-images/product-authenticity-seal.webp",
               alt: `${title} authenticity seal`,
               sortOrder: 1,
               isPrimary: false,
             },
             {
-              url: "/seed-images/product-karachi-dispatch.svg",
+              url: "/seed-images/product-karachi-dispatch.webp",
               alt: `${title} Karachi dispatch and Korangi pickup`,
               sortOrder: 2,
               isPrimary: false,
