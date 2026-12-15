@@ -1,5 +1,5 @@
-import { PrismaClient, type Prisma } from "@prisma/client";
-import bcrypt from "bcryptjs";
+import { PrismaClient, UserRole, type Prisma } from "@prisma/client";
+import { hashPassword } from "../src/lib/auth";
 import {
   DEFAULT_KARACHI_DELIVERY_FEE_PKR,
   DEFAULT_KARACHI_ZONES,
@@ -40,31 +40,56 @@ async function seedStoreSettings(): Promise<void> {
   });
 }
 
-async function seedDefaultAdmin(): Promise<void> {
-  const email = (
-    process.env.ADMIN_SEED_EMAIL ?? "admin@kiswah-mobiles.pk"
-  )
-    .trim()
-    .toLowerCase();
-  const password =
-    process.env.ADMIN_SEED_PASSWORD ?? "ChangeMeStrongPass123!";
-  const passwordHash = await bcrypt.hash(password, 12);
+const LEGACY_ADMIN_EMAIL = "admin@kiswah-stores.pk";
 
-  await prisma.user.upsert({
+async function seedAdminUser(): Promise<void> {
+  const configuredEmail = process.env.ADMIN_SEED_EMAIL?.trim().toLowerCase();
+  const email =
+    configuredEmail && configuredEmail.length > 0
+      ? configuredEmail
+      : "admin@kiswah-mobiles.pk";
+  const configuredPassword = process.env.ADMIN_SEED_PASSWORD;
+  const password =
+    configuredPassword && configuredPassword.length > 0
+      ? configuredPassword
+      : "ChangeMeStrongPass123!";
+  const passwordHash = await hashPassword(password);
+
+  const adminUser = await prisma.user.upsert({
     where: { email },
     create: {
       name: "Kiswah Super Admin",
       email,
       phone: "03002450125",
       passwordHash,
-      role: "SUPER_ADMIN",
+      role: UserRole.SUPER_ADMIN,
       isActive: true,
     },
     update: {
-      role: "SUPER_ADMIN",
+      passwordHash,
+      role: UserRole.SUPER_ADMIN,
       isActive: true,
     },
   });
+
+  if (email !== LEGACY_ADMIN_EMAIL) {
+    const legacyAdmin = await prisma.user.findUnique({
+      where: { email: LEGACY_ADMIN_EMAIL },
+      select: { id: true },
+    });
+
+    if (legacyAdmin) {
+      await prisma.$transaction([
+        prisma.auditLog.updateMany({
+          where: { actorId: legacyAdmin.id },
+          data: { actorId: adminUser.id },
+        }),
+        prisma.user.delete({
+          where: { id: legacyAdmin.id },
+        }),
+      ]);
+    }
+  }
 }
 
 async function seedCategoriesAndBrands(): Promise<{
@@ -274,7 +299,7 @@ async function seedProducts(
 
 async function main(): Promise<void> {
   await seedStoreSettings();
-  await seedDefaultAdmin();
+  await seedAdminUser();
   const { categoryMap, brandMap } = await seedCategoriesAndBrands();
   await seedBannersAndFaqs();
   await seedCoupons();
