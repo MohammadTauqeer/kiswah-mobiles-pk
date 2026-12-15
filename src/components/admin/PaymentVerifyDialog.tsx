@@ -1,6 +1,14 @@
 "use client";
 
-import { CheckCircle2, ExternalLink, Receipt, XCircle } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Download,
+  ExternalLink,
+  ImageOff,
+  Receipt,
+  XCircle,
+} from "lucide-react";
 import Image from "next/image";
 import * as React from "react";
 import { toast } from "sonner";
@@ -26,6 +34,29 @@ interface PaymentVerifyDialogProps {
   onOrderUpdated: (updated: AdminOrderDTO) => void;
 }
 
+function openReceiptInNewTab(receiptUrl: string): void {
+  if (!receiptUrl.startsWith("data:")) {
+    window.open(receiptUrl, "_blank", "noopener,noreferrer");
+    return;
+  }
+
+  const commaIndex = receiptUrl.indexOf(",");
+  if (commaIndex === -1) {
+    return;
+  }
+  const header = receiptUrl.slice(5, commaIndex);
+  const mimeType = header.split(";")[0] || "image/png";
+  const base64 = receiptUrl.slice(commaIndex + 1);
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  const blobUrl = URL.createObjectURL(new Blob([bytes], { type: mimeType }));
+  window.open(blobUrl, "_blank", "noopener,noreferrer");
+  window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+}
+
 export function PaymentVerifyDialog({
   order,
   open,
@@ -34,10 +65,12 @@ export function PaymentVerifyDialog({
 }: PaymentVerifyDialogProps): React.ReactElement {
   const [note, setNote] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
+  const [receiptImageError, setReceiptImageError] = React.useState(false);
 
   React.useEffect(() => {
     setNote("");
-  }, [order?.id]);
+    setReceiptImageError(false);
+  }, [order?.id, order?.paymentReceiptUrl]);
 
   if (!order) {
     return <></>;
@@ -212,31 +245,91 @@ export function PaymentVerifyDialog({
             </div>
           </div>
 
-          {order.paymentReceiptUrl && (
+          {isDigitalPayment && (
             <div className="rounded-xl border border-[#27272A] bg-[#09090B] p-4">
-              <div className="mb-2 flex items-center justify-between">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#A1A1AA]">
                   Uploaded Payment Receipt
                 </p>
-                <a
-                  href={order.paymentReceiptUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs text-[#10B981] hover:underline"
-                >
-                  Open full size
-                  <ExternalLink className="size-3" aria-hidden="true" />
-                </a>
+                {order.paymentReceiptUrl && !receiptImageError && (
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openReceiptInNewTab(order.paymentReceiptUrl!)
+                      }
+                      className="inline-flex cursor-pointer items-center gap-1 text-xs text-[#10B981] hover:underline"
+                    >
+                      Open full size
+                      <ExternalLink className="size-3" aria-hidden="true" />
+                    </button>
+                    <a
+                      href={order.paymentReceiptUrl}
+                      download={`${order.orderNumber}-receipt`}
+                      className="inline-flex items-center gap-1 text-xs text-[#A1A1AA] hover:text-[#FAFAFA] hover:underline"
+                    >
+                      Download
+                      <Download className="size-3" aria-hidden="true" />
+                    </a>
+                  </div>
+                )}
               </div>
-              <div className="relative h-64 w-full overflow-hidden rounded-lg border border-[#27272A] bg-[#111116]">
-                <Image
-                  src={order.paymentReceiptUrl}
-                  alt={`Payment receipt for ${order.orderNumber}`}
-                  fill
-                  sizes="600px"
-                  className="object-contain"
-                />
-              </div>
+
+              {!order.paymentReceiptUrl ? (
+                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#27272A] bg-[#111116] px-4 py-8 text-center">
+                  <AlertTriangle
+                    className="mb-2 size-7 text-[#F59E0B]"
+                    aria-hidden="true"
+                  />
+                  <p className="text-xs font-semibold text-[#FAFAFA]">
+                    No receipt screenshot attached
+                  </p>
+                  <p className="mt-1 max-w-md text-xs text-[#A1A1AA]">
+                    This digital payment order has no stored receipt image.
+                    Verify Transaction ID{" "}
+                    <span className="font-mono text-[#FAFAFA]">
+                      {order.transactionId ?? "N/A"}
+                    </span>{" "}
+                    directly in your wallet or bank portal before approving.
+                  </p>
+                </div>
+              ) : receiptImageError ? (
+                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-[#EF4444]/40 bg-[#111116] px-4 py-8 text-center">
+                  <ImageOff
+                    className="mb-2 size-7 text-[#EF4444]"
+                    aria-hidden="true"
+                  />
+                  <p className="text-xs font-semibold text-[#FAFAFA]">
+                    Receipt screenshot unavailable
+                  </p>
+                  <p className="mt-1 max-w-md text-xs text-[#A1A1AA]">
+                    The receipt preview could not be loaded (an older order may
+                    reference an ephemeral upload path that is no longer
+                    present on serverless storage). Verify Transaction ID{" "}
+                    <span className="font-mono text-[#FAFAFA]">
+                      {order.transactionId ?? "N/A"}
+                    </span>{" "}
+                    manually before approving.
+                  </p>
+                  {!order.paymentReceiptUrl.startsWith("data:") && (
+                    <p className="mt-2 max-w-full truncate font-mono text-[11px] text-[#71717A]">
+                      Stored path: {order.paymentReceiptUrl}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div className="relative h-64 w-full overflow-hidden rounded-lg border border-[#27272A] bg-[#111116]">
+                  <Image
+                    src={order.paymentReceiptUrl}
+                    alt={`Payment receipt for ${order.orderNumber}`}
+                    fill
+                    unoptimized
+                    sizes="600px"
+                    className="object-contain"
+                    onError={() => setReceiptImageError(true)}
+                  />
+                </div>
+              )}
             </div>
           )}
 

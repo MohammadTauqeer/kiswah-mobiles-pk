@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { formatPkr } from "@/lib/currency";
+import { buildOrderSlipPaymentSummary } from "@/lib/order-slip";
 import type { AdminOrderDTO } from "@/services/order.service";
 
 interface CodSlipViewProps {
@@ -20,12 +21,7 @@ export function CodSlipView({
   shopAddress,
   supportPhone,
 }: CodSlipViewProps): React.ReactElement {
-  const codAmountDuePkr =
-    order.paymentMethod === "COD"
-      ? order.totalPkr
-      : order.paymentStatus === "VERIFIED"
-        ? 0
-        : order.totalPkr;
+  const slipPayment = buildOrderSlipPaymentSummary(order);
 
   return (
     <div className="space-y-4">
@@ -43,7 +39,9 @@ export function CodSlipView({
           onClick={() => window.print()}
         >
           <Printer className="size-4" aria-hidden="true" />
-          Print COD / Pickup Slip
+          {slipPayment.isCod
+            ? "Print COD / Pickup Slip"
+            : "Print Dispatch / Pickup Slip"}
         </Button>
       </div>
 
@@ -77,9 +75,7 @@ export function CodSlipView({
               })}
             </p>
             <p className="mt-1 inline-block rounded bg-zinc-900 px-2 py-0.5 text-[11px] font-bold uppercase text-white">
-              {order.fulfillmentType === "STORE_PICKUP"
-                ? "STORE PICKUP"
-                : "KARACHI COD / LOCAL DELIVERY"}
+              {slipPayment.fulfillmentBadge}
             </p>
           </div>
         </div>
@@ -135,16 +131,36 @@ export function CodSlipView({
             </div>
 
             <div className="mt-4 border-t border-zinc-300 pt-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-600">
-                Amount to Collect (COD Due)
-              </p>
-              <p className="font-mono text-2xl font-extrabold text-zinc-900">
-                {formatPkr(codAmountDuePkr)}
-              </p>
-              {codAmountDuePkr === 0 && (
-                <p className="text-[11px] font-semibold text-emerald-700">
-                  Prepaid & Verified — Do Not Collect Cash
-                </p>
+              {slipPayment.isCod ? (
+                <>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-600">
+                    {slipPayment.sectionLabel}
+                  </p>
+                  <p className="font-mono text-2xl font-extrabold text-zinc-900">
+                    {formatPkr(slipPayment.codAmountDuePkr)}
+                  </p>
+                  <p className="text-[11px] font-medium text-zinc-600">
+                    {slipPayment.paymentInstruction}
+                  </p>
+                </>
+              ) : slipPayment.tone === "verified" ? (
+                <div className="rounded-md border border-emerald-700 bg-emerald-50 p-2.5">
+                  <p className="text-xs font-extrabold uppercase tracking-wide text-emerald-800">
+                    {slipPayment.statusHeadline}
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-emerald-700">
+                    {slipPayment.paymentInstruction}
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-md border-2 border-red-700 bg-red-50 p-2.5">
+                  <p className="text-xs font-extrabold uppercase tracking-wide text-red-800">
+                    {slipPayment.statusHeadline}
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-red-700">
+                    {slipPayment.paymentInstruction}
+                  </p>
+                </div>
               )}
             </div>
           </div>

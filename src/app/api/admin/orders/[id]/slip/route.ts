@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { handleAdminApiError } from "@/lib/api-error";
 import { requireAdminRole } from "@/lib/auth";
+import { buildOrderSlipPaymentSummary } from "@/lib/order-slip";
 import { OrderService } from "@/services/order.service";
 import { StoreSettingsService } from "@/services/settings.service";
 
@@ -24,12 +25,7 @@ export async function GET(
       );
     }
 
-    const codAmountDuePkr =
-      order.paymentMethod === "COD"
-        ? order.totalPkr
-        : order.paymentStatus === "VERIFIED"
-          ? 0
-          : order.totalPkr;
+    const slipPayment = buildOrderSlipPaymentSummary(order);
 
     return NextResponse.json(
       {
@@ -53,7 +49,11 @@ export async function GET(
           discountPkr: order.discountPkr,
           deliveryFeePkr: order.deliveryFeePkr,
           totalPkr: order.totalPkr,
-          codAmountDuePkr,
+          isCod: slipPayment.isCod,
+          codAmountDuePkr: slipPayment.codAmountDuePkr,
+          dispatchBlocked: slipPayment.dispatchBlocked,
+          paymentStatusHeadline: slipPayment.statusHeadline,
+          paymentInstruction: slipPayment.paymentInstruction,
         },
       },
       { status: 200 },

@@ -43,6 +43,7 @@ import {
   type FulfillmentMode,
 } from "@/lib/karachi-zones";
 import {
+  MAX_RECEIPT_IMAGE_BYTES,
   validateTransactionId,
   type PaymentMethodInput,
 } from "@/schemas/checkout.schema";
@@ -77,6 +78,85 @@ interface PaymentCardOption {
   badge: string;
   description: string;
   icon: React.ComponentType<{ className?: string }>;
+}
+
+async function compressReceiptImageIfNeeded(file: File): Promise<File> {
+  const TARGET_UNCOMPRESSED_THRESHOLD_BYTES = 350 * 1024;
+  if (
+    file.size <= TARGET_UNCOMPRESSED_THRESHOLD_BYTES ||
+    typeof document === "undefined"
+  ) {
+    return file;
+  }
+
+  return new Promise<File>((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new window.Image();
+
+    img.onload = () => {
+      try {
+        const maxDim = 1400;
+        const scale = Math.min(
+          1,
+          maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1),
+        );
+        const width = Math.max(1, Math.round(img.naturalWidth * scale));
+        const height = Math.max(1, Math.round(img.naturalHeight * scale));
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(file);
+          return;
+        }
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+
+        const tryEncode = (quality: number) => {
+          canvas.toBlob(
+            (blob) => {
+              if (!blob) {
+                resolve(file);
+                return;
+              }
+              if (blob.size > MAX_RECEIPT_IMAGE_BYTES && quality > 0.65) {
+                tryEncode(0.65);
+                return;
+              }
+              if (blob.size < file.size) {
+                resolve(
+                  new File([blob], "receipt.jpg", {
+                    type: blob.type || "image/jpeg",
+                  }),
+                );
+                return;
+              }
+              resolve(file);
+            },
+            "image/jpeg",
+            quality,
+          );
+        };
+
+        tryEncode(0.84);
+      } catch {
+        resolve(file);
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
 }
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
@@ -248,8 +328,18 @@ export function CheckoutForm({
     setServerError(null);
 
     try {
+      const preparedFile = await compressReceiptImageIfNeeded(file);
+      if (preparedFile.size > MAX_RECEIPT_IMAGE_BYTES) {
+        const msg =
+          "Receipt screenshot is larger than 2 MB even after compression. Please upload a smaller or cropped screenshot.";
+        setReceiptUrl("");
+        setReceiptError(msg);
+        toast.error(msg);
+        return;
+      }
+
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", preparedFile);
       formData.append("paymentMethod", paymentMethod);
       if (transactionId.trim().length > 0) {
         formData.append("transactionId", transactionId.trim());
@@ -1039,6 +1129,7 @@ export function CheckoutForm({
                         src={receiptUrl}
                         alt="Uploaded payment receipt preview"
                         fill
+                        unoptimized
                         sizes="192px"
                         className="object-contain"
                       />

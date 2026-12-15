@@ -260,10 +260,13 @@ export class OrderService {
 
     const publicSettings = await StoreSettingsService.getPublicSettings();
 
+    const submittedReceiptUrl =
+      data.paymentReceiptUrl?.trim() || data.receiptImageUrl?.trim() || "";
+
     if (data.paymentMethod !== "COD") {
       try {
         await ReceiptVerificationService.verifyStoredReceiptFile(
-          data.paymentReceiptUrl ?? "",
+          submittedReceiptUrl,
           {
             transactionId: data.transactionId,
             paymentMethod: data.paymentMethod,
@@ -490,11 +493,9 @@ export class OrderService {
           ? null
           : data.transactionId.trim();
       const normalizedReceiptUrl =
-        data.paymentMethod === "COD" ||
-        !data.paymentReceiptUrl ||
-        data.paymentReceiptUrl.trim().length === 0
+        data.paymentMethod === "COD" || submittedReceiptUrl.length === 0
           ? null
-          : data.paymentReceiptUrl.trim();
+          : submittedReceiptUrl;
 
       const created = await tx.order.create({
         data: {

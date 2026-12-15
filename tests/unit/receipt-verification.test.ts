@@ -282,9 +282,29 @@ describe("Receipt verification service & upload routes", () => {
       tidMatched: boolean;
       verifiedIndicators: string[];
     };
-    expect(goodJson.url).toMatch(/^\/uploads\/receipts\/.+\.png$/);
+    expect(goodJson.url).toMatch(/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/);
     expect(goodJson.tidMatched).toBe(true);
     expect(goodJson.verifiedIndicators.length).toBeGreaterThanOrEqual(2);
-    uploadedUrlsToCleanup.push(goodJson.url);
+
+    const storedVerification =
+      await ReceiptVerificationService.verifyStoredReceiptFile(goodJson.url, {
+        transactionId: "TID-1426701420",
+        paymentMethod: "EASYPAISA",
+        paymentAccounts: DEFAULT_PAYMENT_ACCOUNTS,
+      });
+    expect(storedVerification.tidMatched).toBe(true);
+    expect(storedVerification.matchedIndicators.length).toBeGreaterThanOrEqual(
+      2,
+    );
+
+    const spoofedMimeDataUrl = goodJson.url.replace(
+      "data:image/png;base64,",
+      "data:image/jpeg;base64,",
+    );
+    await expect(
+      ReceiptVerificationService.verifyStoredReceiptFile(spoofedMimeDataUrl, {
+        paymentAccounts: DEFAULT_PAYMENT_ACCOUNTS,
+      }),
+    ).rejects.toThrow(ReceiptVerificationError);
   });
 });

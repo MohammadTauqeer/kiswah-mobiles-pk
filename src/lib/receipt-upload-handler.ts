@@ -1,10 +1,20 @@
 import { NextResponse } from "next/server";
+import { MAX_RECEIPT_IMAGE_BYTES } from "@/schemas/checkout.schema";
 import {
   ReceiptVerificationError,
   ReceiptVerificationService,
 } from "@/services/receipt-verification.service";
 import { localStorageService } from "@/services/storage/local-storage.service";
-import { StorageValidationError } from "@/services/storage/storage.interface";
+import {
+  StorageValidationError,
+  type AllowedImageMimeType,
+} from "@/services/storage/storage.interface";
+
+const MIME_TO_EXTENSION: Record<AllowedImageMimeType, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
 
 export async function handleReceiptUploadPost(
   request: Request,
@@ -35,6 +45,17 @@ export async function handleReceiptUploadPost(
     const { bytes, mimeType } =
       await localStorageService.validateAndReadImage(fileEntry);
 
+    if (bytes.byteLength > MAX_RECEIPT_IMAGE_BYTES) {
+      return NextResponse.json(
+        {
+          code: "VALIDATION_ERROR",
+          message:
+            "Payment receipt image exceeds the 2 MB limit. Please upload a compressed or cropped screenshot.",
+        },
+        { status: 400 },
+      );
+    }
+
     const verification = await ReceiptVerificationService.verifyReceiptBytes(
       bytes,
       mimeType,
@@ -44,17 +65,16 @@ export async function handleReceiptUploadPost(
       },
     );
 
-    const stored = await localStorageService.saveImageBytes(
-      bytes,
-      mimeType,
-      "receipts",
-    );
+    const base64 = Buffer.from(bytes).toString("base64");
+    const dataUrl = `data:${mimeType};base64,${base64}`;
+    const extension = MIME_TO_EXTENSION[mimeType];
 
     return NextResponse.json(
       {
-        url: stored.url,
-        fileName: stored.fileName,
-        sizeBytes: stored.sizeBytes,
+        url: dataUrl,
+        fileName: `receipt.${extension}`,
+        mimeType,
+        sizeBytes: bytes.byteLength,
         verifiedIndicators: verification.matchedIndicators,
         tidMatched: verification.tidMatched,
       },

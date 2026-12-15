@@ -151,6 +151,38 @@ describe("Checkout Zod schema validation", () => {
       );
       expect(receiptIssue).toBeDefined();
     }
+
+    const validDataUrlPayload = checkoutSchema.safeParse({
+      ...buildValidDeliveryPayload(),
+      paymentMethod: "EASYPAISA",
+      transactionId: "EP-8877665511",
+      paymentReceiptUrl: "data:image/png;base64,iVBORw0KGgo=",
+    });
+    expect(validDataUrlPayload.success).toBe(true);
+
+    const validReceiptAliasPayload = checkoutSchema.safeParse({
+      ...buildValidDeliveryPayload(),
+      paymentMethod: "JAZZCASH",
+      transactionId: "JC-8877665511",
+      receiptImageUrl: "data:image/jpeg;base64,/9j/4AAQ",
+    });
+    expect(validReceiptAliasPayload.success).toBe(true);
+
+    const svgDataUrlPayload = checkoutSchema.safeParse({
+      ...buildValidDeliveryPayload(),
+      paymentMethod: "BANK_TRANSFER",
+      transactionId: "FT-8877665511",
+      paymentReceiptUrl: "data:image/svg+xml;base64,PHN2Zz4=",
+    });
+    expect(svgDataUrlPayload.success).toBe(false);
+
+    const oversizedDataUrlPayload = checkoutSchema.safeParse({
+      ...buildValidDeliveryPayload(),
+      paymentMethod: "EASYPAISA",
+      transactionId: "EP-8877665511",
+      paymentReceiptUrl: `data:image/png;base64,${"A".repeat(2_800_100)}`,
+    });
+    expect(oversizedDataUrlPayload.success).toBe(false);
   });
 
   it("rejects dummy, short, repeated, or sequential Transaction IDs and accepts genuine formats", () => {

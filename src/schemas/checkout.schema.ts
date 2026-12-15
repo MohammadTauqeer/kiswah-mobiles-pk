@@ -16,7 +16,51 @@ export type PaymentMethodInput = z.infer<typeof paymentMethodSchema>;
 
 export const TRANSACTION_ID_MIN_LENGTH = 10;
 export const TRANSACTION_ID_MAX_LENGTH = 20;
+export const MAX_RECEIPT_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB decoded image cap for persistent data URLs
+export const MAX_RECEIPT_DATA_URL_LENGTH = 2_800_000;
 export const SAFE_RECEIPT_PATH_REGEX = /^\/uploads\/receipts\/[a-zA-Z0-9._-]+$/;
+export const SAFE_RECEIPT_DATA_URL_REGEX =
+  /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/;
+
+export function isValidReceiptDataUrl(rawValue: string): boolean {
+  const trimmed = rawValue.trim();
+  if (trimmed.length === 0 || trimmed.length > MAX_RECEIPT_DATA_URL_LENGTH) {
+    return false;
+  }
+
+  const match = SAFE_RECEIPT_DATA_URL_REGEX.exec(trimmed);
+  if (!match) {
+    return false;
+  }
+
+  const base64Payload = match[2] ?? "";
+  if (base64Payload.length === 0 || base64Payload.length % 4 !== 0) {
+    return false;
+  }
+
+  const padding = base64Payload.endsWith("==")
+    ? 2
+    : base64Payload.endsWith("=")
+      ? 1
+      : 0;
+  const decodedBytes = Math.floor((base64Payload.length * 3) / 4) - padding;
+  return decodedBytes > 0 && decodedBytes <= MAX_RECEIPT_IMAGE_BYTES;
+}
+
+export function isSafeReceiptReference(rawValue: string): boolean {
+  const trimmed = rawValue.trim();
+  if (trimmed.length === 0) {
+    return false;
+  }
+
+  if (isValidReceiptDataUrl(trimmed)) {
+    return true;
+  }
+
+  return (
+    SAFE_RECEIPT_PATH_REGEX.test(trimmed) && !trimmed.endsWith("/.gitkeep")
+  );
+}
 
 const TRANSACTION_ID_CHAR_REGEX = /^[A-Za-z0-9][A-Za-z0-9-]{8,18}[A-Za-z0-9]$/;
 const DUMMY_TRANSACTION_WORD_REGEX =
@@ -151,7 +195,19 @@ export const checkoutSchema = z
     paymentReceiptUrl: z
       .string()
       .trim()
-      .max(400)
+      .max(
+        MAX_RECEIPT_DATA_URL_LENGTH,
+        "Payment receipt image is too large. Please upload a compressed screenshot under 2 MB.",
+      )
+      .optional()
+      .or(z.literal("")),
+    receiptImageUrl: z
+      .string()
+      .trim()
+      .max(
+        MAX_RECEIPT_DATA_URL_LENGTH,
+        "Payment receipt image is too large. Please upload a compressed screenshot under 2 MB.",
+      )
       .optional()
       .or(z.literal("")),
     couponCode: z.string().trim().max(40).optional(),
@@ -197,7 +253,8 @@ export const checkoutSchema = z
         });
       }
 
-      const trimmedReceipt = data.paymentReceiptUrl?.trim() ?? "";
+      const trimmedReceipt =
+        data.paymentReceiptUrl?.trim() || data.receiptImageUrl?.trim() || "";
       if (trimmedReceipt.length === 0) {
         ctx.addIssue({
           code: "custom",
@@ -205,14 +262,12 @@ export const checkoutSchema = z
           message:
             "Payment receipt screenshot is required for all Easypaisa, JazzCash, and Bank Transfer orders.",
         });
-      } else if (
-        !SAFE_RECEIPT_PATH_REGEX.test(trimmedReceipt) ||
-        trimmedReceipt.endsWith("/.gitkeep")
-      ) {
+      } else if (!isSafeReceiptReference(trimmedReceipt)) {
         ctx.addIssue({
           code: "custom",
           path: ["paymentReceiptUrl"],
-          message: "Invalid payment receipt upload path.",
+          message:
+            "Invalid payment receipt image. Please upload a valid JPEG, PNG, or WebP receipt screenshot under 2 MB.",
         });
       }
     }

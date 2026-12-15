@@ -8,6 +8,9 @@ import {
   type PaymentAccountsDTO,
 } from "@/lib/payment-accounts";
 import {
+  MAX_RECEIPT_DATA_URL_LENGTH,
+  MAX_RECEIPT_IMAGE_BYTES,
+  SAFE_RECEIPT_DATA_URL_REGEX,
   SAFE_RECEIPT_PATH_REGEX,
   validateTransactionId,
 } from "@/schemas/checkout.schema";
@@ -526,6 +529,45 @@ export class ReceiptVerificationService {
     options: ReceiptVerificationOptions = {},
   ): Promise<ReceiptVerificationResult> {
     const trimmed = receiptUrl.trim();
+    const dataUrlMatch = SAFE_RECEIPT_DATA_URL_REGEX.exec(trimmed);
+
+    if (dataUrlMatch) {
+      if (trimmed.length > MAX_RECEIPT_DATA_URL_LENGTH) {
+        throw new ReceiptVerificationError(
+          "Uploaded payment receipt exceeds the 2 MB limit. Please upload a compressed screenshot.",
+        );
+      }
+
+      const declaredMime =
+        `image/${dataUrlMatch[1]}` as AllowedImageMimeType;
+      const base64Payload = dataUrlMatch[2] ?? "";
+      if (base64Payload.length === 0 || base64Payload.length % 4 !== 0) {
+        throw new ReceiptVerificationError(
+          "Uploaded payment receipt data URL is malformed.",
+        );
+      }
+
+      const bytes = new Uint8Array(Buffer.from(base64Payload, "base64"));
+      if (bytes.byteLength === 0 || bytes.byteLength > MAX_RECEIPT_IMAGE_BYTES) {
+        throw new ReceiptVerificationError(
+          "Uploaded payment receipt exceeds the 2 MB limit. Please upload a compressed screenshot.",
+        );
+      }
+
+      const detectedMime = detectMimeTypeFromMagicBytes(bytes);
+      if (!detectedMime || detectedMime !== declaredMime) {
+        throw new ReceiptVerificationError(
+          "Uploaded receipt image signature does not match the declared format.",
+        );
+      }
+
+      return ReceiptVerificationService.verifyReceiptBytes(
+        bytes,
+        detectedMime,
+        options,
+      );
+    }
+
     if (!SAFE_RECEIPT_PATH_REGEX.test(trimmed) || trimmed.endsWith("/.gitkeep")) {
       throw new ReceiptVerificationError("Invalid payment receipt upload path.");
     }

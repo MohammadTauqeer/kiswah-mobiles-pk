@@ -16,7 +16,19 @@ export async function handleCheckoutPost(request: Request): Promise<NextResponse
       );
     }
 
-    const body: unknown = await request.json();
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        {
+          code: "VALIDATION_ERROR",
+          message: "Invalid checkout request payload.",
+        },
+        { status: 400 },
+      );
+    }
+
     const parsed = checkoutSchema.safeParse(body);
 
     if (!parsed.success) {
